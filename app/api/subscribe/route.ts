@@ -1,5 +1,6 @@
 import { isPushEndpoint } from "@/lib/push-hosts";
 import { db } from "@/lib/supabase";
+import { currentUser, supabaseConfigured } from "@/lib/supabase-server";
 
 export const runtime = "nodejs";
 
@@ -14,10 +15,13 @@ export async function POST(req: Request) {
   if (!sub?.endpoint || !sub.keys?.p256dh || !sub.keys?.auth || !isPushEndpoint(sub.endpoint) || sub.endpoint.length > 1000) {
     return Response.json({ error: "Your phone didn't give a valid notification address. Try again." }, { status: 400 });
   }
+  // A signed-in person's phone is tied to their account. Test-only phones have no account.
+  let userId: string | null = null;
+  if (supabaseConfigured()) userId = (await currentUser()).user?.id ?? null;
   const { error } = await db()
     .from("push_subscriptions")
     .upsert(
-      { name, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, user_agent: req.headers.get("user-agent")?.slice(0, 300) ?? null },
+      { name, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, user_agent: req.headers.get("user-agent")?.slice(0, 300) ?? null, user_id: userId },
       { onConflict: "endpoint" },
     );
   if (error) return Response.json({ error: "Couldn't save your phone. Try again in a minute." }, { status: 500 });

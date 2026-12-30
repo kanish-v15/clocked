@@ -23,7 +23,7 @@ Vercel builds the app from the GitHub repo, so today's work has to be committed 
 1. At vercel.com, choose **Add New → Project** and import the `clocked` repo.
 2. Before you press Deploy, open **Environment Variables** and add every line from `.env.local`, one by one.
 3. Deploy. Copy the app's address, which looks like `https://clocked-xxxx.vercel.app`.
-4. Open that address on your iPhone and check the page loads.
+4. Open that address followed by `/push-test` on a phone and check the page loads. The test lives at `/push-test`, and the real app at the main address.
 
 ### 4. The nightly timer
 
@@ -33,7 +33,7 @@ Vercel builds the app from the GitHub repo, so today's work has to be committed 
 
 ## Each tester (2 minutes)
 
-1. Open the link in Safari on iPhone. iOS 16.4 or newer is needed. On Android, use Chrome.
+1. Open `https://YOUR-APP.vercel.app/push-test` in Safari on iPhone. iOS 16.4 or newer is needed. On Android, use Chrome.
 2. Add it to the Home Screen: Share, then Add to Home Screen.
 3. Open Clocked from the Home Screen, type a name, and tap **Turn on notifications**.
 4. Tap **Send me one now** and check that it arrives.
@@ -42,7 +42,7 @@ Then they do nothing for 7 nights. Notifications are the thing being tested, so 
 
 ## Read the results
 
-Open `https://YOUR-APP.vercel.app/results?key=` followed by the `RESULTS_KEY` from `.env.local`.
+Open `https://YOUR-APP.vercel.app/push-test/results?key=` followed by the `RESULTS_KEY` from `.env.local`.
 
 **It passes** if, after 7 nights, at least 8 in 10 of the 8:30 pm messages arrived within 5 minutes. Then the web app plan holds.
 

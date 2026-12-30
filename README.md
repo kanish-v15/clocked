@@ -8,11 +8,12 @@ It tracks exercise, sleep, food, weight, focus and any habit you add. Story ring
 
 ## Status
 
-Step 1 of the build plan is built: a one-page app that tests whether Sarge's 8:30 pm notifications reach iPhones. Setup steps are in [docs/push-test.md](docs/push-test.md).
+Steps 1 to 10 of the build plan are built and tested on a computer: sign-in, setup, Clock in, posts and the feed, story rings, squads with challenges, duels and bounties, Sarge on Claude, the nightly debrief, streaks and ranks, and settings. Nothing has run on a real phone yet. That needs the accounts in [docs/app-setup.md](docs/app-setup.md). The iPhone notification test is still at `/push-test`, with setup steps in [docs/push-test.md](docs/push-test.md).
 
 - [design/prototype.html](design/prototype.html): the whole app as it will ship, from sign-in to the end of a challenge, on phone and laptop. Download it and open it in a browser. A panel beside the phone plays your friends, your inbox and the clock, so you can walk through a full day.
 - [docs/decisions.md](docs/decisions.md): what is decided.
 - [docs/build-plan.md](docs/build-plan.md): the order the real app gets built in, starting with the iPhone notification test.
+- [docs/app-setup.md](docs/app-setup.md): the Supabase, Resend and Vercel settings the app needs.
 - [docs/research.md](docs/research.md): the market research behind it.
 
 ## The coach's limits

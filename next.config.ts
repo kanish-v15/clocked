@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // No floating Next.js marker in local testing, and no generated helper files in the repo.
+  devIndicators: false,
+  agentRules: false,
   async headers() {
     return [
       {

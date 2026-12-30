@@ -8,6 +8,7 @@ export type SubscriptionRow = {
   p256dh: string;
   auth: string;
   user_agent: string | null;
+  user_id: string | null;
   created_at: string;
 };
 
@@ -23,10 +24,12 @@ export type PushLogRow = {
 
 let client: SupabaseClient | null = null;
 
-// Server-only client. It uses the service role key, so it must never be imported by a page that runs in the browser.
+// Server-only admin client. It uses the service role key, which skips every access rule,
+// so only server code that has already checked who is asking may use it.
 export function db(): SupabaseClient {
   if (!client) {
-    client = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL || env("SUPABASE_URL");
+    client = createClient(url, env("SUPABASE_SERVICE_ROLE_KEY"), {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }

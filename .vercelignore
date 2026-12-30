@@ -1,0 +1,7 @@
+# Never upload private settings files. Vercel gets its settings from the project's Environment Variables.
+.env
+.env.*
+!.env.example
+supabase/.temp/
+design/
+tests/

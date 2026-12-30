@@ -121,6 +121,18 @@ The app became a feed. The prototype in `design/prototype.html` shows all of thi
 | Sleep | Any hours and minutes, plus wake time |
 | Notifications | 7 am plan, 8:30 pm call-out, both changeable, plus quiet hours |
 
+## Decided while building, 2 Nov 2026
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Losing a rank | After a full week with nothing clocked you drop one rank. 7 clocked days win it back. | Without this, the next clocked day put the rank straight back, so the drop meant nothing. |
+| Backup nudge | Sarge asks a friend to nudge you at 9:30 pm, an hour after the callout. | The plan said 9:30. It gives you an hour to finish on your own first. |
+| Raising a goal | Sunday's weekly review can suggest a higher goal. Saying yes starts it on Monday. | Raising it on Sunday evening would undo a habit already finished that day. |
+| Live updates | Screens refresh on their own: rings every 20 seconds, the Board every 30, chats every 4. | Simpler than a live connection, and well inside the free plan for 5 people. |
+| Which AI answers | Grok (`grok-4.20-0309-non-reasoning`) first, while the xAI credit lasts. Claude Haiku 5.5 takes over when xAI refuses, is down, or replies in the wrong shape. Fixed lines if both are out. When the model logs nothing, Sarge's simple reader double-checks the message, except for plans and yesterday. | Uses up the xAI credit already paid for. Grok costs about 12 times more per message than Claude Haiku. Grok passed the 20-message Sarge test set twice in a row on 3 Nov 2026. |
+| Watching the $5 | Every Claude call's tokens and cost go into a Supabase table, `ai_calls`. | Same answer as Langfuse with no extra account. |
+| Hard day | When the safety check trips, Sarge stays gentle until 4 am and skips that night's callout, squad note and backup ask. | The plan's rule, now covering every timed message. |
+
 ## Tech stack
 
 - App: Next.js, TypeScript and Tailwind, installable as a PWA (Serwist).

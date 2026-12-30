@@ -24,7 +24,7 @@ export const NIGHTLY_LINES = [
 export type SendResult = { id: string; ok: boolean; code?: number };
 
 // Logs the send first, so the log id travels inside the message and the phone can report when it arrived.
-export async function sendTo(sub: SubscriptionRow, kind: "nightly" | "now", body: string): Promise<SendResult> {
+export async function sendTo(sub: SubscriptionRow, kind: "nightly" | "now" | "app", body: string, title = "Sarge", url = "/"): Promise<SendResult> {
   configure();
   // Checked again here, so a bad address that reached the database some other way is never contacted.
   if (!isPushEndpoint(sub.endpoint)) {
@@ -36,7 +36,7 @@ export async function sendTo(sub: SubscriptionRow, kind: "nightly" | "now", body
   try {
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ id: log.id, title: "Sarge", body }),
+      JSON.stringify({ id: log.id, title, body, url }),
       { TTL: 4 * 60 * 60, urgency: "high" },
     );
     return { id: log.id, ok: true };
@@ -48,4 +48,25 @@ export async function sendTo(sub: SubscriptionRow, kind: "nightly" | "now", body
     if (code === 404 || code === 410) await db().from("push_subscriptions").delete().eq("id", sub.id);
     return { id: log.id, ok: false, code };
   }
+}
+
+/** Minutes since midnight that fall inside quiet hours, which can wrap past midnight. */
+export function inQuiet(now: number, from: number, to: number): boolean {
+  return from === to ? false : from < to ? now >= from && now < to : now >= from || now < to;
+}
+
+/** Sends to every phone a person has turned notifications on for. Quiet hours hold back anything not urgent. */
+export async function notify(userId: string, msg: { title: string; body: string; url?: string; urgent?: boolean }): Promise<number> {
+  if (!process.env.VAPID_PRIVATE_KEY) return 0;
+  const { data: p } = await db().from("profiles").select("tz,quiet_from,quiet_to").eq("id", userId).maybeSingle();
+  if (p && !msg.urgent) {
+    const { localMinutes } = await import("./day");
+    if (inQuiet(localMinutes(p.tz), p.quiet_from, p.quiet_to)) return 0;
+  }
+  const { data: subs } = await db().from("push_subscriptions").select("*").eq("user_id", userId);
+  let sent = 0;
+  for (const sub of (subs ?? []) as SubscriptionRow[]) {
+    try { if ((await sendTo(sub, "app", msg.body.slice(0, 180), msg.title.slice(0, 40), msg.url ?? "/")).ok) sent++; } catch { /* one bad phone never blocks the rest */ }
+  }
+  return sent;
 }
